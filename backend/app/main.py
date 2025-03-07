@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api import stocks
 
 app = FastAPI(
     title="ASX Real-Time Analytics Dashboard",
@@ -15,6 +16,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Include routers
+app.include_router(stocks.router)
 
 @app.get("/")
 async def root():
