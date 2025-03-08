@@ -1,5 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from app.models.stock import StockData, StockRequest
+from app.utils.exceptions import InvalidSymbolException, DataFetchException
+from app.utils.helpers import validate_asx_symbol
 from typing import List
 
 router = APIRouter(prefix="/api/stocks", tags=["stocks"])
@@ -14,5 +16,9 @@ async def get_top_stocks():
 
 @router.get("/{symbol}", response_model=StockData)
 async def get_stock(symbol: str):
+    # Validate symbol format
+    if not validate_asx_symbol(symbol):
+        raise HTTPException(status_code=400, detail=f"Invalid ASX symbol format: {symbol}")
+    
     # Placeholder - will implement actual data fetching later
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    raise HTTPException(status_code=501, detail="Stock data fetching not implemented yet")
