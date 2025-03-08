@@ -1,6 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api import stocks, economic
+from app.utils.logging import setup_logging, get_logger
+
+# Initialize logging
+setup_logging()
+logger = get_logger("main")
 
 app = FastAPI(
     title="ASX Real-Time Analytics Dashboard",
@@ -23,6 +28,7 @@ app.include_router(economic.router)
 
 @app.get("/")
 async def root():
+    logger.info("Root endpoint accessed")
     return {"message": "ASX Analytics Dashboard API", "version": "1.0.0"}
 
 @app.get("/health")
