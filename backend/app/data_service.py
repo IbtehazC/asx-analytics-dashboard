@@ -1,4 +1,5 @@
 from app.services.asx_service import YFinanceASXService
+from app.services.pyasx_service import PyASXService
 from app.services.base_service import BaseDataService
 from app.utils.logging import get_logger
 
@@ -9,8 +10,8 @@ class DataServiceManager:
     
     def __init__(self):
         self.primary_service = YFinanceASXService()
-        # TODO: Add backup services like PyASX
-        self.backup_services = []
+        # Add backup services
+        self.backup_services = [PyASXService()]
     
     async def get_stock_data(self, symbol: str):
         """Get stock data with fallback logic"""
