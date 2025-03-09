@@ -1,7 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.api import stocks, economic
+from app.websocket_manager import ws_manager
 from app.utils.logging import setup_logging, get_logger
+from datetime import datetime
+import uuid
+import json
 
 # Initialize logging
 setup_logging()
@@ -34,6 +38,50 @@ async def root():
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    """WebSocket endpoint for real-time stock data"""
+    client_id = str(uuid.uuid4())
+    logger.info(f"New WebSocket connection attempt: {client_id}")
+    
+    await ws_manager.connect(websocket, client_id)
+    
+    try:
+        while True:
+            # Receive messages from client
+            data = await websocket.receive_text()
+            message = json.loads(data)
+            
+            message_type = message.get("type")
+            
+            if message_type == "subscribe":
+                symbols = message.get("symbols", [])
+                await ws_manager.subscribe(client_id, symbols)
+                
+                # Send confirmation
+                response = {"type": "subscription_confirmed", "symbols": symbols}
+                await ws_manager.send_to_client(client_id, response)
+            
+            elif message_type == "unsubscribe":
+                symbols = message.get("symbols", [])
+                await ws_manager.unsubscribe(client_id, symbols)
+                
+                # Send confirmation
+                response = {"type": "unsubscription_confirmed", "symbols": symbols}
+                await ws_manager.send_to_client(client_id, response)
+            
+            elif message_type == "ping":
+                # Handle ping for connection keep-alive
+                response = {"type": "pong", "timestamp": datetime.now().isoformat()}
+                await ws_manager.send_to_client(client_id, response)
+            
+    except WebSocketDisconnect:
+        logger.info(f"WebSocket client {client_id} disconnected")
+    except Exception as e:
+        logger.error(f"WebSocket error for client {client_id}: {e}")
+    finally:
+        ws_manager.disconnect(client_id)
 
 if __name__ == "__main__":
     import uvicorn
