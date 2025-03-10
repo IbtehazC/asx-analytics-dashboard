@@ -1,8 +1,9 @@
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.api import stocks, economic
 from app.websocket_manager import ws_manager
 from app.utils.logging import setup_logging, get_logger
+from app.utils.rate_limiter import rate_limiter
 from datetime import datetime
 import uuid
 import json
@@ -25,6 +26,36 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Rate limiting middleware
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    """Apply rate limiting to HTTP requests"""
+    # Get client IP
+    client_ip = request.client.host
+    
+    # Skip rate limiting for health check
+    if request.url.path == "/health":
+        response = await call_next(request)
+        return response
+    
+    # Check rate limit
+    if not rate_limiter.is_allowed(client_ip, "api_endpoint"):
+        retry_after = rate_limiter.get_retry_after(client_ip, "api_endpoint")
+        raise HTTPException(
+            status_code=429,
+            detail="Too Many Requests",
+            headers={"Retry-After": str(retry_after)}
+        )
+    
+    response = await call_next(request)
+    
+    # Add rate limit headers
+    remaining = rate_limiter.get_remaining_requests(client_ip, "api_endpoint")
+    response.headers["X-RateLimit-Remaining"] = str(remaining)
+    response.headers["X-RateLimit-Limit"] = "100"
+    
+    return response
 
 # Include routers
 app.include_router(stocks.router)
