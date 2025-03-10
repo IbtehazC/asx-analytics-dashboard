@@ -1,6 +1,6 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import stocks, economic
+from app.api import stocks, economic, monitoring
 from app.websocket_manager import ws_manager
 from app.utils.logging import setup_logging, get_logger
 from app.utils.rate_limiter import rate_limiter
@@ -60,6 +60,7 @@ async def rate_limit_middleware(request: Request, call_next):
 # Include routers
 app.include_router(stocks.router)
 app.include_router(economic.router)
+app.include_router(monitoring.router)
 
 @app.on_event("startup")
 async def startup_event():
