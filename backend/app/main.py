@@ -30,6 +30,20 @@ app.add_middleware(
 app.include_router(stocks.router)
 app.include_router(economic.router)
 
+@app.on_event("startup")
+async def startup_event():
+    """Initialize services on startup"""
+    from app.services.cache_service import cache_service
+    await cache_service.connect()
+    logger.info("Application startup complete")
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Cleanup on shutdown"""
+    from app.services.cache_service import cache_service
+    await cache_service.disconnect()
+    logger.info("Application shutdown complete")
+
 @app.get("/")
 async def root():
     logger.info("Root endpoint accessed")
