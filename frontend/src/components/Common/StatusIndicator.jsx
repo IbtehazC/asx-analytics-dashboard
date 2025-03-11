@@ -1,20 +1,33 @@
 import React, { useState, useEffect } from 'react';
+import { useWebSocket } from '../../hooks/useWebSocket';
+import apiService from '../../services/api';
 
 const StatusIndicator = () => {
-  const [isConnected, setIsConnected] = useState(false);
+  const { isConnected } = useWebSocket();
   const [marketStatus, setMarketStatus] = useState('closed');
 
   useEffect(() => {
-    // TODO: Connect to WebSocket and update connection status
-    setIsConnected(true);
+    // Fetch market status from API
+    const fetchMarketStatus = async () => {
+      try {
+        const status = await apiService.getMarketStatus();
+        setMarketStatus(status.is_open ? 'open' : 'closed');
+      } catch (error) {
+        // Fallback to time-based calculation
+        const now = new Date();
+        const hour = now.getHours();
+        const isWeekday = now.getDay() >= 1 && now.getDay() <= 5;
+        const isMarketHours = hour >= 10 && hour < 16;
+        
+        setMarketStatus(isWeekday && isMarketHours ? 'open' : 'closed');
+      }
+    };
+
+    fetchMarketStatus();
     
-    // TODO: Get actual market status from API
-    const now = new Date();
-    const hour = now.getHours();
-    const isWeekday = now.getDay() >= 1 && now.getDay() <= 5;
-    const isMarketHours = hour >= 10 && hour < 16;
-    
-    setMarketStatus(isWeekday && isMarketHours ? 'open' : 'closed');
+    // Update market status every minute
+    const interval = setInterval(fetchMarketStatus, 60000);
+    return () => clearInterval(interval);
   }, []);
 
   return (

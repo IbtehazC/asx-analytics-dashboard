@@ -1,60 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import StockGrid from './StockGrid';
+import { useStockData } from '../../hooks/useStockData';
+import { formatTime } from '../../utils/formatters';
 
 const Dashboard = () => {
-  const [loading, setLoading] = useState(true);
-  const [stocks, setStocks] = useState([]);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    // Simulate loading for now - will implement API call later
-    const timer = setTimeout(() => {
-      setLoading(false);
-      // Mock data for initial display
-      setStocks([
-        {
-          symbol: 'CBA.AX',
-          company_name: 'Commonwealth Bank of Australia',
-          current_price: 102.50,
-          change: 1.25,
-          change_percent: 1.23,
-          volume: 1250000,
-          market_status: 'closed'
-        },
-        {
-          symbol: 'BHP.AX', 
-          company_name: 'BHP Group Ltd',
-          current_price: 43.85,
-          change: -0.65,
-          change_percent: -1.46,
-          volume: 2100000,
-          market_status: 'closed'
-        },
-        {
-          symbol: 'CSL.AX',
-          company_name: 'CSL Limited',
-          current_price: 278.90,
-          change: 3.20,
-          change_percent: 1.16,
-          volume: 680000,
-          market_status: 'closed'
-        }
-      ]);
-    }, 1500);
-
-    return () => clearTimeout(timer);
-  }, []);
+  const { stocks, loading, error, lastUpdated, isConnected, refreshData } = useStockData();
 
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-md p-4">
-        <div className="flex">
+        <div className="flex items-start justify-between">
           <div className="text-red-600">
             <h3 className="text-sm font-medium">Error loading dashboard data</h3>
             <div className="mt-2 text-sm">
               <p>{error}</p>
             </div>
           </div>
+          <button
+            onClick={refreshData}
+            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
+          >
+            Retry
+          </button>
         </div>
       </div>
     );
@@ -72,10 +39,27 @@ const Dashboard = () => {
             </p>
           </div>
           <div className="text-right">
-            <p className="text-sm text-gray-500">Last updated</p>
-            <p className="text-lg font-medium text-gray-900">
-              {new Date().toLocaleTimeString('en-AU')}
-            </p>
+            <div className="flex items-center space-x-4">
+              <div>
+                <p className="text-sm text-gray-500">Last updated</p>
+                <p className="text-lg font-medium text-gray-900">
+                  {lastUpdated ? formatTime(lastUpdated) : 'Never'}
+                </p>
+              </div>
+              <div className="flex items-center space-x-2">
+                <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
+                <span className="text-sm text-gray-600">
+                  {isConnected ? 'Live' : 'Offline'}
+                </span>
+              </div>
+              <button
+                onClick={refreshData}
+                disabled={loading}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              >
+                {loading ? 'Loading...' : 'Refresh'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
