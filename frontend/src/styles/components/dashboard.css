@@ -1,0 +1,139 @@
+/* Dashboard specific styles */
+.dashboard-container {
+  @apply container-responsive;
+}
+
+.stock-card {
+  @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow;
+}
+
+.stock-card-header {
+  @apply flex items-start justify-between mb-4;
+}
+
+.stock-price-display {
+  @apply text-2xl font-bold text-gray-900;
+}
+
+.stock-change-positive {
+  @apply text-green-600;
+}
+
+.stock-change-negative {
+  @apply text-red-600;
+}
+
+.stock-change-neutral {
+  @apply text-gray-600;
+}
+
+/* Market status indicators */
+.market-status-open {
+  @apply bg-green-100 text-green-800;
+}
+
+.market-status-closed {
+  @apply bg-gray-100 text-gray-800;
+}
+
+/* Chart container responsiveness */
+.chart-container {
+  @apply w-full;
+}
+
+@media (max-width: 768px) {
+  .chart-container {
+    overflow-x: auto;
+    min-width: 300px;
+  }
+}
+
+/* Tab navigation */
+.tab-nav {
+  @apply flex space-x-8 px-6 border-b border-gray-200;
+}
+
+.tab-button {
+  @apply whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 transition-colors;
+}
+
+.tab-button-active {
+  @apply border-blue-500 text-blue-600;
+}
+
+.tab-button-inactive {
+  @apply border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300;
+}
+
+/* Loading states */
+.loading-skeleton {
+  @apply animate-pulse bg-gray-200 rounded;
+}
+
+.loading-card {
+  @apply bg-white rounded-lg shadow-sm p-6;
+}
+
+.loading-card .loading-skeleton {
+  @apply mb-2;
+}
+
+/* Economic panel styles */
+.economic-indicator-card {
+  @apply bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow;
+}
+
+.economic-value-display {
+  @apply text-2xl font-bold text-gray-900;
+}
+
+.economic-change-positive {
+  @apply text-green-600;
+}
+
+.economic-change-negative {
+  @apply text-red-600;
+}
+
+/* Correlation chart tooltips */
+.correlation-tooltip {
+  @apply bg-white p-4 border border-gray-200 rounded-lg shadow-lg min-w-[200px];
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  .stock-card {
+    @apply p-4;
+  }
+  
+  .stock-price-display {
+    @apply text-xl;
+  }
+  
+  .tab-nav {
+    @apply px-4 space-x-4;
+  }
+  
+  .tab-button {
+    @apply px-2 text-xs;
+  }
+  
+  .economic-indicator-card {
+    @apply p-3;
+  }
+  
+  .economic-value-display {
+    @apply text-xl;
+  }
+}
+
+/* Dark mode support (future enhancement) */
+@media (prefers-color-scheme: dark) {
+  .stock-card {
+    @apply bg-gray-800 border-gray-700 text-white;
+  }
+  
+  .economic-indicator-card {
+    @apply bg-gray-800 border-gray-700 text-white;
+  }
+}
