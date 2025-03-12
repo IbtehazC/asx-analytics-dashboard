@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import StockGrid from './StockGrid';
+import PriceChart from './PriceChart';
+import EconomicPanel from './EconomicPanel';
 import { useStockData } from '../../hooks/useStockData';
 import { formatTime } from '../../utils/formatters';
 
 const Dashboard = () => {
   const { stocks, loading, error, lastUpdated, isConnected, refreshData } = useStockData();
+  const [activeTab, setActiveTab] = useState('overview');
 
   if (error) {
     return (
@@ -64,18 +67,48 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Main Content */}
-      {loading ? (
-        <div className="bg-white rounded-lg shadow-sm p-8">
-          <div className="flex items-center justify-center">
-            <div className="loading">
-              <div className="text-gray-500">Loading ASX data...</div>
-            </div>
-          </div>
+      {/* Navigation Tabs */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="border-b border-gray-200">
+          <nav className="flex space-x-8 px-6" aria-label="Tabs">
+            {[
+              { id: 'overview', name: 'Overview', icon: '📊' },
+              { id: 'charts', name: 'Charts', icon: '📈' },
+              { id: 'economic', name: 'Economic', icon: '🏦' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`${
+                  activeTab === tab.id
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2`}
+              >
+                <span>{tab.icon}</span>
+                <span>{tab.name}</span>
+              </button>
+            ))}
+          </nav>
         </div>
-      ) : (
-        <StockGrid stocks={stocks} />
-      )}
+
+        {/* Tab Content */}
+        <div className="p-6">
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="loading">
+                <div className="text-gray-500">Loading ASX data...</div>
+              </div>
+            </div>
+          ) : (
+            <>
+              {activeTab === 'overview' && <StockGrid stocks={stocks} />}
+              {activeTab === 'charts' && <PriceChart />}
+              {activeTab === 'economic' && <EconomicPanel />}
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
