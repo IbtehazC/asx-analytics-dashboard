@@ -9,6 +9,8 @@ export const useWebSocket = () => {
   const wsRef = useRef(null);
   const reconnectTimeoutRef = useRef(null);
   const pingIntervalRef = useRef(null);
+  const reconnectAttemptsRef = useRef(0);
+  const maxReconnectAttempts = 5;
 
   const connect = useCallback(() => {
     try {
@@ -23,6 +25,7 @@ export const useWebSocket = () => {
         console.log('WebSocket connected');
         setIsConnected(true);
         setConnectionError(null);
+        reconnectAttemptsRef.current = 0; // Reset reconnection attempts
         
         // Start ping interval to keep connection alive
         pingIntervalRef.current = setInterval(() => {
@@ -71,10 +74,16 @@ export const useWebSocket = () => {
         }
         
         // Attempt to reconnect after a delay (unless it was a clean close)
-        if (event.code !== 1000) {
+        if (event.code !== 1000 && reconnectAttemptsRef.current < maxReconnectAttempts) {
+          const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000); // Exponential backoff, max 30s
+          console.log(`Attempting to reconnect in ${delay}ms (attempt ${reconnectAttemptsRef.current + 1}/${maxReconnectAttempts})`);
+          
           reconnectTimeoutRef.current = setTimeout(() => {
+            reconnectAttemptsRef.current += 1;
             connect();
-          }, 3000);
+          }, delay);
+        } else if (reconnectAttemptsRef.current >= maxReconnectAttempts) {
+          setConnectionError('Maximum reconnection attempts exceeded');
         }
       };
 

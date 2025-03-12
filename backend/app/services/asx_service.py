@@ -25,22 +25,32 @@ class YFinanceASXService(BaseDataService):
             info = ticker.info
             
             # Get basic stock information
-            if not info or 'symbol' not in info:
+            if not info:
                 logger.warning(f"No data found for {symbol}")
+                return None
+            
+            # Handle missing or invalid data more gracefully
+            current_price = float(info.get("currentPrice", info.get("regularMarketPrice", 0)))
+            if current_price == 0:
+                # Try alternative price fields
+                current_price = float(info.get("previousClose", info.get("open", 0)))
+            
+            if current_price == 0:
+                logger.warning(f"No valid price found for {symbol}")
                 return None
             
             return StockData(
                 symbol=symbol,
                 company_name=info.get("shortName", info.get("longName", "Unknown")),
-                current_price=float(info.get("currentPrice", 0)),
-                change=float(info.get("regularMarketChange", 0)),
-                change_percent=float(info.get("regularMarketChangePercent", 0)),
-                volume=int(info.get("volume", 0)),
+                current_price=current_price,
+                change=float(info.get("regularMarketChange", info.get("change", 0))),
+                change_percent=float(info.get("regularMarketChangePercent", info.get("changePercent", 0))),
+                volume=int(info.get("volume", info.get("regularMarketVolume", 0))),
                 market_cap=info.get("marketCap"),
                 market_status=self._get_market_status(info),
                 timestamp=datetime.now(),
-                sector=info.get("sector"),
-                industry=info.get("industry")
+                sector=info.get("sector", "Unknown"),
+                industry=info.get("industry", "Unknown")
             )
             
         except Exception as e:
