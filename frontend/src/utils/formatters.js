@@ -3,7 +3,12 @@
  */
 
 export const formatCurrency = (amount, currency = 'AUD') => {
-  if (amount === null || amount === undefined) return 'N/A';
+  if (amount === null || amount === undefined || isNaN(amount)) return 'N/A';
+  
+  // Handle very large numbers
+  if (Math.abs(amount) > 1e12) {
+    return 'N/A'; // Probably invalid data
+  }
   
   return new Intl.NumberFormat('en-AU', {
     style: 'currency',
@@ -14,7 +19,12 @@ export const formatCurrency = (amount, currency = 'AUD') => {
 };
 
 export const formatPercentage = (value) => {
-  if (value === null || value === undefined) return 'N/A';
+  if (value === null || value === undefined || isNaN(value)) return 'N/A';
+  
+  // Handle extreme percentages
+  if (Math.abs(value) > 1000) {
+    return 'N/A'; // Probably invalid data
+  }
   
   return new Intl.NumberFormat('en-AU', {
     style: 'percent',
