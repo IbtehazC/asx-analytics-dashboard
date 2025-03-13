@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, memo } from 'react';
 import { formatCurrency, formatPercentage, formatVolume, formatMarketCap } from '../../utils/formatters';
 import { getPriceChangeClass } from '../../utils/helpers';
 
-const StockCard = ({ stock, onSelect }) => {
+const StockCard = memo(({ stock, onSelect }) => {
   const isPositive = stock.change > 0;
   const isNegative = stock.change < 0;
   
@@ -70,7 +70,10 @@ const StockCard = ({ stock, onSelect }) => {
       </div>
     </div>
   );
-};
+});
+
+// Add display name for debugging
+StockCard.displayName = 'StockCard';
 
 const StockGrid = ({ stocks, onStockSelect }) => {
   const [sortBy, setSortBy] = useState('symbol');
